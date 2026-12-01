@@ -1,0 +1,42 @@
+name: Sync TrustyAI develop
+
+on:
+  schedule:
+    - cron: "37 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sync:
+    if: github.repository == 'opendatahub-io/NeMo-Guardrails'
+    runs-on: ubuntu-latest
+    environment: develop
+    timeout-minutes: 15
+    concurrency:
+      group: sync-trustyai-develop-into-develop
+      cancel-in-progress: false
+    steps:
+      - name: Generate repository-scoped GitHub App token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        id: app-token
+        with:
+          client-id: ${{ secrets.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-workflows: write
+
+      - name: Sync TrustyAI develop into ODH develop
+        uses: ruivieira/basic-ops-tasks@cdb560bd992944ab5ab656d6e8dbc0aa85bbb211
+        with:
+          mode: fork
+          upstream-repo: trustyai-explainability/NeMo-Guardrails
+          upstream-branch: develop
+          target-branch: develop
+          head-branch: sync/trustyai-develop-into-develop
+          merge-strategy: merge
+          allow-head-update: true
+          fail-on-conflict: true
+          labels: bot/sync-trustyai,tide/merge-method-merge
+          token: ${{ steps.app-token.outputs.token }}
