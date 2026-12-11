@@ -48,6 +48,11 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/nemoguardrails/library/redhat_default/
+            !/tests/trustyai_fork_tests/
 
       - name: Set up Python ${{ inputs.python-version }}
         uses: actions/setup-python@v7
@@ -99,3 +104,32 @@ jobs:
           name: codecov-umbrella
           token: ${{ secrets.CODECOV_TOKEN }}
           verbose: true
+
+  trustyai-fork-tests:
+    name: TrustyAI fork / ${{ inputs.os }} / Python ${{ inputs.python-version }}
+    runs-on: ${{ inputs.image }}
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python ${{ inputs.python-version }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ inputs.python-version }}
+
+      - name: Install uv
+        uses: ./.github/actions/setup-uv
+        with:
+          cache-suffix: trustyai-fork-${{ inputs.python-version }}
+
+      - name: Install dependencies
+        run: |
+          if [ "${{ inputs.upgrade-deps }}" = "true" ]; then
+            uv lock --upgrade
+          fi
+          uv sync --locked --group dev --extra hf-classifier
+
+      - name: Run fork-specific tests
+        run: make test TEST=tests/trustyai_fork_tests
