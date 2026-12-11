@@ -1,0 +1,40 @@
+name: Sync ODH develop to incubation
+
+on:
+  schedule:
+    - cron: "37 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sync:
+    if: github.repository == 'opendatahub-io/NeMo-Guardrails'
+    runs-on: ubuntu-latest
+    environment: develop
+    timeout-minutes: 15
+    concurrency:
+      group: sync-odh-develop-to-incubation
+      cancel-in-progress: false
+    steps:
+      - name: Generate repository-scoped GitHub App token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        id: app-token
+        with:
+          client-id: ${{ secrets.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-workflows: write
+
+      - name: Sync ODH develop into incubation
+        uses: ruivieira/basic-ops-tasks@cdb560bd992944ab5ab656d6e8dbc0aa85bbb211
+        with:
+          mode: branch
+          source-branch: develop
+          target-branch: incubation
+          head-branch: sync/develop-into-incubation
+          allow-head-update: true
+          fail-on-conflict: true
+          labels: bot/sync-incubation,tide/merge-method-merge
+          token: ${{ steps.app-token.outputs.token }}
