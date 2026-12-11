@@ -35,7 +35,7 @@ jobs:
           upstream-branch: develop
           target-branch: develop
           head-branch: sync/trustyai-develop-into-develop
-          merge-strategy: merge
+          merge-strategy: tip
           allow-head-update: true
           fail-on-conflict: true
           labels: bot/sync-trustyai,tide/merge-method-merge
