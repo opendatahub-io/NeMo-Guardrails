@@ -828,48 +828,6 @@ GCP_MODERATION_INPUT_DETAILED = RailSpec(
     action="call_gcpnlp_api",
 )
 
-RED_HAT_DEFAULT_PROMPT_INJECTION_INPUT = RailSpec(
-    name="red_hat_default_prompt_injection_input",
-    flow="red hat default prompt injection check input",
-    direction="input",
-    action="red_hat_default_prompt_injection_check_input",
-)
-
-RED_HAT_DEFAULT_PROMPT_INJECTION_OUTPUT = RailSpec(
-    name="red_hat_default_prompt_injection_output",
-    flow="red hat default prompt injection check output",
-    direction="output",
-    action="red_hat_default_prompt_injection_check_output",
-)
-
-RED_HAT_DEFAULT_PROMPT_INJECTION_RETRIEVAL = RailSpec(
-    name="red_hat_default_prompt_injection_retrieval",
-    flow="red hat default prompt injection check retrieval",
-    direction="retrieval",
-    action="red_hat_default_prompt_injection_check_retrieval",
-)
-
-RED_HAT_DEFAULT_SAFETY_INPUT = RailSpec(
-    name="red_hat_default_safety_input",
-    flow="red hat default safety check input",
-    direction="input",
-    action="red_hat_default_safety_check_input",
-)
-
-RED_HAT_DEFAULT_SAFETY_OUTPUT = RailSpec(
-    name="red_hat_default_safety_output",
-    flow="red hat default safety check output",
-    direction="output",
-    action="red_hat_default_safety_check_output",
-)
-
-RED_HAT_DEFAULT_SAFETY_RETRIEVAL = RailSpec(
-    name="red_hat_default_safety_retrieval",
-    flow="red hat default safety check retrieval",
-    direction="retrieval",
-    action="red_hat_default_safety_check_retrieval",
-)
-
 GUARDRAILS_AI_INPUT = RailSpec(
     name="guardrails_ai_input",
     flow='guardrailsai check input $validator="regex_match"',
@@ -2672,22 +2630,6 @@ FIXTURES = [
     *_rail_outcome_cases(
         JAILBREAK_MODEL_INPUT,
         include_exception_case=True,
-    ),
-    *_rail_outcome_cases(RED_HAT_DEFAULT_PROMPT_INJECTION_INPUT, include_exception_case=True),
-    *_rail_outcome_cases(RED_HAT_DEFAULT_PROMPT_INJECTION_OUTPUT, include_exception_case=True),
-    *_rail_outcome_cases(RED_HAT_DEFAULT_SAFETY_INPUT, include_exception_case=True),
-    *_rail_outcome_cases(RED_HAT_DEFAULT_SAFETY_OUTPUT, include_exception_case=True),
-    *_output_var_transform_cases(
-        RED_HAT_DEFAULT_PROMPT_INJECTION_RETRIEVAL,
-        output_var="relevant_chunks",
-        original_value=RELEVANT_CHUNKS,
-        transformed_value="",
-    ),
-    *_output_var_transform_cases(
-        RED_HAT_DEFAULT_SAFETY_RETRIEVAL,
-        output_var="relevant_chunks",
-        original_value=RELEVANT_CHUNKS,
-        transformed_value="",
     ),
 ]
 
